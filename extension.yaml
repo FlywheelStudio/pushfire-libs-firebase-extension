@@ -41,7 +41,7 @@ resources:
     properties:
       eventTrigger:
         eventType: providers/cloud.firestore/eventTypes/document.update
-        resource: "projects/{PROJECT_ID}/databases/(default)/documents/${param:PUSHFIRE_MATCHING_COLLECTION}/{documentId}"
+        resource: "projects/${PROJECT_ID}/databases/(default)/documents/${param:PUSHFIRE_MATCHING_COLLECTION}/{documentId}"
       runtime: nodejs18
       source: functions
 
