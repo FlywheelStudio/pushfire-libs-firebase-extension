@@ -35,7 +35,7 @@ The **PushFire Subscribers Sync** extension monitors your Firestore collection f
 ### Via Firebase CLI
 
 ```bash
-firebase ext:install FlywheelStudio/pushfire-subscribers-sync --project=YOUR_PROJECT_ID
+firebase ext:install pushfire-subscribers-sync/pushfire-subscribers-sync --project=YOUR_PROJECT_ID
 ```
 
 ## Configuration
