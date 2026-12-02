@@ -1,5 +1,5 @@
 name: pushfire-subscribers-sync
-version: 0.2.0
+version: 0.2.1
 specVersion: v1beta
 
 displayName: Pushfire Subscribers Sync
@@ -41,7 +41,7 @@ resources:
     properties:
       eventTrigger:
         eventType: providers/cloud.firestore/eventTypes/document.update
-        resource: "projects/{PROJECT_ID}/databases/(default)/documents/${param:PUSHFIRE_MATCHING_COLLECTION}/{documentId}"
+        resource: "projects/${PROJECT_ID}/databases/(default)/documents/${param:PUSHFIRE_MATCHING_COLLECTION}/{documentId}"
       runtime: nodejs18
       source: functions
 
@@ -54,8 +54,11 @@ params:
     immutable: true
 
   - param: PUSHFIRE_PROJECT_TOKEN
-    label: Pushfire Project Token
-    description: The API token for your Pushfire project.
+    label: Pushfire Secret Key
+    description: >-
+      The secret API key of your Pushfire project. It starts with `pf_sk_`. The
+      function runs on the server, so use the secret key, not the public `pf_pk_`
+      key. A legacy project token (no `pf_` prefix) works until 2027-11-16.
     type: secret
     required: true
     immutable: true

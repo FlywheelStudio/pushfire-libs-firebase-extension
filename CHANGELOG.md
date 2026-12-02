@@ -2,6 +2,16 @@
 
 
 
+## Version 0.2.1
+
+fix - read PUSHFIRE_MATCHING_COLLECTION for the trigger collection.
+
+fix - use ${PROJECT_ID} substitution in the Firestore trigger resource.
+
+docs - use the Extensions Hub publisher id in the README install command.
+
+docs - name the `pf_sk_` secret key for the PUSHFIRE_PROJECT_TOKEN param.
+
 ## Version 0.2.0
 
 feat - add reasons for Firestore API and datastore user role in extension.yaml to clarify their purpose for data sync.
