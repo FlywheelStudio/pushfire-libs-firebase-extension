@@ -5,6 +5,7 @@
  * subscriber data with Pushfire using configurable field mapping.
  */
 
+import { getMatchingCollection } from "@/config/env";
 import { FirestoreMapper } from "@/services/firestore/mapping";
 import { FirestoreParser } from "@/services/firestore/parser";
 import { PushfireClient, PushfireError } from "@/services/pushfire/client";
@@ -32,14 +33,15 @@ interface FunctionResponse {
  * Synchronizes subscriber data with Pushfire API using configurable field mapping.
  *
  * **Required Environment Variables:**
- * - `MATCHING_COLLECTION_FOR_SUBSCRIBER`: Firestore collection path for subscribers
+ * - `PUSHFIRE_MATCHING_COLLECTION`: Firestore collection path for subscribers
+ *   (the legacy name `MATCHING_COLLECTION_FOR_SUBSCRIBER` still works as a fallback)
  * - `PUSHFIRE_MATCHING_TOKEN_JSON_SCHEMA_CONFIGURATION`: JSON field mapping configuration
  *
  * @returns Promise resolving to function response with success status
  */
 export const updateSubscriber = onDocumentUpdated(
   {
-    document: `${process.env.MATCHING_COLLECTION_FOR_SUBSCRIBER}/{documentId}`,
+    document: `${getMatchingCollection()}/{documentId}`,
   },
   async (event: any): Promise<FunctionResponse> => {
     logger.info("Processing subscriber update");

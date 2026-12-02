@@ -19,6 +19,7 @@
     "build": "tsc && tsc-alias",
     "build:watch": "tsc --watch && tsc-alias --watch",
     "mocha": "mocha '**/*.spec.ts'",
+    "test:unit": "mocha --no-config -r ts-node/register 'test/**/*.spec.ts'",
     "test": "(cd integration-tests && firebase emulators:exec 'npm run mocha' -P demo-test)"
   },
   "dependencies": {
