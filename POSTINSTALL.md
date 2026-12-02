@@ -25,7 +25,7 @@ To update your configuration:
 ## Troubleshooting
 
 - **Not triggering?** Verify collection name matches exactly
-- **Authentication errors?** Check your Project Token
+- **Authentication errors?** Check your secret key (`pf_sk_`)
 - **Field mapping issues?** Use the [Schema Builder](https://pushfire.app/extensions/firebase/schema-builder) to regenerate configuration
 
 ## Support

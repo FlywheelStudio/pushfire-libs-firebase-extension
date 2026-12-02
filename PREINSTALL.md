@@ -12,7 +12,7 @@
 | Item | Where to Find |
 |------|---------------|
 | **PushFire Project ID** | PushFire Dashboard → Project Settings |
-| **PushFire Project Token** | PushFire Dashboard → API Settings → Generate Token |
+| **PushFire Secret Key** (starts with `pf_sk_`; a legacy token works until 2027-11-16) | PushFire Dashboard → API Settings |
 | **Firestore Collection Name** | Your Firebase Console → Firestore |
 | **Field Mapping JSON** | [Schema Builder](https://pushfire.app/extensions/firebase/schema-builder) |
 

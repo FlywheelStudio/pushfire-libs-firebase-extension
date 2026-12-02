@@ -43,7 +43,7 @@ firebase ext:install pushfire-subscribers-sync/pushfire-subscribers-sync --proje
 During installation, you'll need to provide:
 
 1. **PushFire Project ID**: Available in your [PushFire Dashboard](https://pushfire.app/dashboard) under Project Overview
-2. **PushFire Project Token**: Generate in your [PushFire Dashboard](https://pushfire.app/dashboard) under API Settings
+2. **PushFire Secret Key**: The project's secret API key, which starts with `pf_sk_`. Copy it in your [PushFire Dashboard](https://pushfire.app/dashboard) under API Settings. The function runs on the server, so use the secret key, not the public `pf_pk_` key. A legacy project token (no `pf_` prefix) works until 2027-11-16
 3. **Firestore Collection Name**: The name of your Firestore collection (e.g., `users`, `subscribers`)
 4. **Field Mapping Configuration**: JSON configuration mapping Firestore fields to PushFire format
 
@@ -104,7 +104,7 @@ Or view logs in the [Firebase Console](https://console.firebase.google.com/) und
 
 ### Authentication Errors
 
-- Verify your Project Token is correct
+- Verify your secret key (`pf_sk_`) is correct
 - Ensure the Project ID matches your PushFire project
 - Regenerate the token if needed
 
