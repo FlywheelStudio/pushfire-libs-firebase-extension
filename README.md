@@ -85,9 +85,7 @@ Once installed, the extension works automatically:
 1. Update a document in your configured Firestore collection
 2. The extension automatically syncs the data to PushFire
 
-**Important**: The extension only triggers on document **updates**, not creates. For new users, create the document first, then update it.
-
-The extension calls PushFire only when the mapped data changes. An update that touches only unmapped fields (for example `lastSeen`) makes no API call.
+**Important**: The extension only triggers on document **updates**, not creates. It also calls PushFire only when the **mapped** data changes: an update that touches only unmapped fields (for example `lastSeen`) makes no API call. For a new user, create the document, then make an update that changes at least one mapped field (external ID, name, email, phone or a metadata field). If a sync fails, the next update that changes a mapped field sends it again.
 
 ## Identity verification
 
