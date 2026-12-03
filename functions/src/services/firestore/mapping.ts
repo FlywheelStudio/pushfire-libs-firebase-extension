@@ -149,6 +149,35 @@ export class FirestoreMapper {
   }
 
   /**
+   * Returns the external ID that `mapSubscriberData` sends to PushFire, as the
+   * string PushFire hashes (`String(externalId)`).
+   *
+   * Unlike `mapSubscriberData`, it ignores `fallbackValue`: a constant fallback
+   * would give many users the same identity. It returns `null` when the source
+   * field is missing, empty or not a scalar.
+   *
+   * @param documentData - The source Firestore document data
+   * @param configuration - Mapping configuration for field transformations
+   * @returns The external ID string, or `null` when the document has none
+   */
+  mapExternalId(
+    documentData: FirestoreDocumentData,
+    configuration: SubscriberMappingConfiguration
+  ): string | null {
+    const mapping = configuration.externalId;
+    const raw = this.getNestedValue(documentData, mapping.sourceName || "");
+    if (raw === null || raw === undefined || typeof raw === "object") {
+      return null;
+    }
+    const converted = this.convertToTargetType(raw, mapping.type);
+    if (converted === null || converted === undefined) {
+      return null;
+    }
+    const externalId = String(converted);
+    return externalId.length > 0 ? externalId : null;
+  }
+
+  /**
    * Parses and validates JSON configuration for field mapping.
    *
    * @param jsonString - The JSON configuration string

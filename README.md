@@ -46,6 +46,7 @@ During installation, you'll need to provide:
 2. **PushFire Secret Key**: The project's secret API key, which starts with `pf_sk_`. Copy it in your [PushFire Dashboard](https://pushfire.app/dashboard) under API Settings. The function runs on the server, so use the secret key, not the public `pf_pk_` key. A legacy project token (no `pf_` prefix) works until 2027-11-16
 3. **Firestore Collection Name**: The name of your Firestore collection (e.g., `users`, `subscribers`)
 4. **Field Mapping Configuration**: JSON configuration mapping Firestore fields to PushFire format
+5. **PushFire identity secret** (optional): Starts with `pfid_`. Set it to enable the `getIdentityHash` callable for [identity verification](#identity-verification). It is not the `pf_sk_` secret key
 
 ## Field Mapping
 
@@ -84,9 +85,58 @@ Once installed, the extension works automatically:
 1. Update a document in your configured Firestore collection
 2. The extension automatically syncs the data to PushFire
 
-**Important**: The extension only triggers on document **updates**, not creates. For new users, create the document first, then update it.
+**Important**: The extension only triggers on document **updates**, not creates. It also calls PushFire only when the **mapped** data changes: an update that touches only unmapped fields (for example `lastSeen`) makes no API call. For a new user, create the document, then make an update that changes at least one mapped field (external ID, name, email, phone or a metadata field). If a sync fails, the next update that changes a mapped field sends it again.
+
+## Identity verification
+
+Identity verification stops someone who extracts your public key (`pf_pk_`) from your app from logging in as one of your users. PushFire then accepts a login only with an **identity hash** that your backend computed. Guide: https://www.pushfire.app/docs/guides/identity-verification
+
+This extension computes the hash for you with the `getIdentityHash` callable function.
+
+### Set it up
+
+1. In the PushFire dashboard, generate the project's **identity secret** (starts with `pfid_`). It is not the `pf_sk_` secret key.
+2. Set the extension param **PushFire identity secret** (`PUSHFIRE_IDENTITY_SECRET`): Firebase Console → Extensions → PushFire Subscribers Sync → Reconfigure.
+3. Store each user's document at `<collection>/<Firebase Auth uid>`. The callable reads the document whose id is the signed-in user's uid, and takes the external ID from the field that your mapping configuration maps to **External ID**.
+
+### Call it from your app after Firebase sign-in
+
+The callable is named `ext-<instance-id>-getIdentityHash`. With the default instance id, that is `ext-pushfire-subscribers-sync-getIdentityHash`. It runs in `us-central1`.
+
+```javascript
+import { getFunctions, httpsCallable } from "firebase/functions";
+
+// After the user signs in with Firebase Authentication:
+const getIdentityHash = httpsCallable(
+  getFunctions(app, "us-central1"),
+  "ext-pushfire-subscribers-sync-getIdentityHash"
+);
+const { data } = await getIdentityHash();
+// data = { externalId: "user_42", identityHash: "5bce94e3…" }
+
+// Log in to PushFire with exactly this externalId and its hash.
+// Pass the hash as the PushFire SDK's identityHash login option.
+```
+
+Flutter (`cloud_functions`):
+
+```dart
+final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+    .httpsCallable('ext-pushfire-subscribers-sync-getIdentityHash')
+    .call();
+final externalId = result.data['externalId'] as String;
+final identityHash = result.data['identityHash'] as String;
+// Log in to PushFire with externalId and identityHash.
+```
+
+- Use the `externalId` the callable returns. It is the same value the extension syncs to PushFire. A hash of any other value fails.
+- The callable ignores anything the app sends. It hashes only the signed-in user's own external ID.
+- Errors: `unauthenticated` (the caller is not signed in), `failed-precondition` (no identity secret set, or the user's document has no external ID value), `not-found` (no document for the user's uid).
+- The hash stays the same until you rotate the identity secret. After a rotation, the old secret works for 7 days, so call `getIdentityHash` again at the next sign-in.
 
 ### Viewing Logs
+
+The logs show document ids and field names only, never field values.
 
 ```bash
 firebase functions:log --only ext-pushfire-subscribers-sync-updateSubscriber
