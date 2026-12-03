@@ -108,9 +108,9 @@ export class PushfireClient {
           errorData = JSON.parse(rawResponse) as PushfireErrorResponse;
         } catch (parseError) {
           // If response is not valid JSON, use raw text as error message
+          // The body may echo subscriber data, so log the status only.
           logger.error("Pushfire API error response (non-JSON)", {
             statusCode: response.status,
-            rawResponse: rawResponse || "Unable to read response",
           });
           throw new PushfireError(
             `API returned ${response.status}: ${rawResponse || "Unknown error"}`,
@@ -118,10 +118,12 @@ export class PushfireClient {
           );
         }
 
-        // Log the complete error response for debugging
+        // Log the status, the error label and the failing field names only:
+        // messages and details may echo subscriber data (PII).
         logger.error("Pushfire API error response", {
           statusCode: response.status,
-          errorData: JSON.stringify(errorData, null, 2),
+          error: errorData.error,
+          fields: (errorData.errors ?? []).map((err) => err.path),
         });
 
         // Build error message from validation errors if present
