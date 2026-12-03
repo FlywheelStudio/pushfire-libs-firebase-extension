@@ -14,9 +14,7 @@ Your PushFire Subscribers Sync extension is now active.
 ## Important Notes
 
 - The extension only triggers on document **updates** (not creates)
-- For new users, create the document first, then update it to trigger sync
-
-- The extension calls PushFire only when the mapped data changes
+- The extension calls PushFire only when the mapped data changes. For new users, create the document first, then make an update that changes at least one mapped field
 - The logs show document ids and field names only, never field values
 
 ## Identity verification
