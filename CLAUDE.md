@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Pushfire Subscribers Sync: a Firebase Extension that syncs Firestore subscriber documents to Pushfire. Backend: Firebase (Firestore trigger, Cloud Functions 1st gen as declared in `extension.yaml`).
+Pushfire Subscribers Sync: a Firebase Extension that syncs Firestore subscriber documents to Pushfire. Backend: Firebase (Firestore trigger and the `getIdentityHash` callable, Cloud Functions 1st gen on nodejs22 as declared in `extension.yaml`).
 
 ## Commands
 
@@ -12,7 +12,7 @@ Run these in `functions/` (npm, `package-lock.json`).
 | Build | `npm run build` |
 | Typecheck | `npx tsc --noEmit -p .` |
 | Unit tests (Mocha) | `npm run test:unit` |
-| Integration tests (emulator) | `npm test` |
+| Integration tests (emulator, needs Java) | `npm test` |
 | Lint | `npm run lint` (the repo has no ESLint config yet) |
 
 Releases: `npm run release` at the repo root (release-it). release-it writes `CHANGELOG.md` and the version in `package.json`, `functions/package.json` and `extension.yaml`. Do not edit them by hand; use Conventional Commits.
@@ -20,7 +20,8 @@ Releases: `npm run release` at the repo root (release-it). release-it writes `CH
 ## Codebase map
 
 - `extension.yaml`: extension spec. The trigger and params here are what Firebase deploys.
-- `functions/src/index.ts`: the `updateSubscriber` function.
+- `functions/src/index.ts`: thin wrappers that export `updateSubscriber` (trigger) and `getIdentityHash` (callable).
+- `functions/src/handlers/`: the testable bodies of both functions.
 - `functions/src/config/`: environment variable resolvers.
 - `functions/src/services/`: Firestore parser and mapper, Pushfire API client.
 - `functions/test/`: unit tests. `functions/integration-tests/`: emulator setup.
@@ -28,7 +29,7 @@ Releases: `npm run release` at the repo root (release-it). release-it writes `CH
 ## Environment variables
 
 Firebase Extensions expose each `extension.yaml` param as an environment variable with the same name:
-`PUSHFIRE_PROJECT_ID`, `PUSHFIRE_PROJECT_TOKEN` (secret), `PUSHFIRE_MATCHING_COLLECTION`, `PUSHFIRE_MATCHING_TOKEN_JSON_SCHEMA_CONFIGURATION`.
+`PUSHFIRE_PROJECT_ID`, `PUSHFIRE_PROJECT_TOKEN` (secret), `PUSHFIRE_MATCHING_COLLECTION`, `PUSHFIRE_MATCHING_TOKEN_JSON_SCHEMA_CONFIGURATION`, `PUSHFIRE_IDENTITY_SECRET` (secret, optional).
 Local emulator values live in `functions/integration-tests/extensions/*.env` (git-ignored; never commit).
 
 ## Changelog (every production release)

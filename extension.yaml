@@ -45,6 +45,17 @@ resources:
       runtime: nodejs22
       source: functions
 
+  - name: getIdentityHash
+    type: firebaseextensions.v1beta.function
+    description: >-
+      Callable function. Returns the PushFire identity hash for the signed-in
+      Firebase user, so the app can log the user in to PushFire with identity
+      verification. Refuses callers that are not signed in.
+    properties:
+      httpsTrigger: {}
+      runtime: nodejs22
+      source: functions
+
 params:
   - param: PUSHFIRE_PROJECT_ID
     label: Pushfire Project ID
@@ -77,4 +88,18 @@ params:
       This configuration allows you to map your Firestore fields to Pushfire fields. The URL above makes it easy to configure, preview, and generate the required mapping JSON.
     type: string
     required: true
+    immutable: false
+
+  - param: PUSHFIRE_IDENTITY_SECRET
+    label: PushFire identity secret (optional)
+    description: >-
+      The identity secret of your PushFire project, for identity verification.
+      It starts with `pfid_`. Generate it in the PushFire dashboard (project
+      settings). It is not the `pf_sk_` secret API key. Set it to enable the
+      `getIdentityHash` callable, which your app calls after Firebase sign-in
+      and passes to PushFire `login`. Leave it empty if you do not use identity
+      verification: `getIdentityHash` then returns `failed-precondition`. See
+      https://www.pushfire.app/docs/guides/identity-verification
+    type: secret
+    required: false
     immutable: false

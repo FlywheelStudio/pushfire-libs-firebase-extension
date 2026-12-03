@@ -1,15 +1,22 @@
 /**
  * Firebase Extension for Pushfire Subscriber Synchronization
  *
- * This extension listens to Firestore document updates and synchronizes
- * subscriber data with Pushfire using configurable field mapping.
+ * - `updateSubscriber`: listens to Firestore document updates and syncs the
+ *   mapped subscriber data to PushFire.
+ * - `getIdentityHash`: callable that returns the PushFire identity hash for the
+ *   signed-in Firebase user (identity verification).
  *
  * The handler logic lives in `handlers/`, so tests run without Firebase.
  */
 
 import { getMatchingCollection } from "@/config/env";
+import { handleGetIdentityHash } from "@/handlers/get-identity-hash";
 import { handleSubscriberUpdate } from "@/handlers/update-subscriber";
 import { PushfireClient } from "@/services/pushfire/client";
+import { FirestoreDocumentData } from "@/types/firestore.types";
+import { getApps, initializeApp } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
+import { https } from "firebase-functions/v1";
 import { onDocumentUpdated } from "firebase-functions/v2/firestore";
 
 /**
@@ -31,4 +38,35 @@ export const updateSubscriber = onDocumentUpdated(
     handleSubscriberUpdate(event, {
       createClient: () => new PushfireClient(),
     })
+);
+
+/**
+ * Reads one Firestore document with the Admin SDK.
+ */
+async function readDocument(
+  collection: string,
+  documentId: string
+): Promise<FirestoreDocumentData | undefined> {
+  if (getApps().length === 0) {
+    initializeApp();
+  }
+  const snapshot = await getFirestore()
+    .collection(collection)
+    .doc(documentId)
+    .get();
+  return snapshot.exists
+    ? (snapshot.data() as FirestoreDocumentData)
+    : undefined;
+}
+
+/**
+ * Callable function: returns `{ externalId, identityHash }` for the signed-in
+ * Firebase user. Refuses unauthenticated callers. The external ID is read from
+ * `<PUSHFIRE_MATCHING_COLLECTION>/<auth uid>`; the client cannot choose it.
+ *
+ * **Environment Variables:**
+ * - `PUSHFIRE_IDENTITY_SECRET`: the project's identity secret (`pfid_…`)
+ */
+export const getIdentityHash = https.onCall(async (data, context) =>
+  handleGetIdentityHash(data, context, { readDocument })
 );

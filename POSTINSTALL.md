@@ -16,6 +16,24 @@ Your PushFire Subscribers Sync extension is now active.
 - The extension only triggers on document **updates** (not creates)
 - For new users, create the document first, then update it to trigger sync
 
+- The extension calls PushFire only when the mapped data changes
+- The logs show document ids and field names only, never field values
+
+## Identity verification
+
+If you set the **PushFire identity secret** param, call `getIdentityHash` from your app after Firebase sign-in, and pass the result to PushFire `login`:
+
+```javascript
+const getIdentityHash = httpsCallable(
+  getFunctions(app, "us-central1"),
+  "ext-${param:EXT_INSTANCE_ID}-getIdentityHash"
+);
+const { data } = await getIdentityHash(); // { externalId, identityHash }
+// Log in to PushFire with data.externalId and data.identityHash.
+```
+
+The callable reads `${param:PUSHFIRE_MATCHING_COLLECTION}/<user's uid>`, refuses callers who are not signed in, and ignores any value the app sends. See the [identity verification guide](https://www.pushfire.app/docs/guides/identity-verification).
+
 ## Configuration
 
 To update your configuration:
