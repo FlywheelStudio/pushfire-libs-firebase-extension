@@ -26,8 +26,9 @@ The **PushFire Subscribers Sync** extension monitors your Firestore collection f
 
 ## Installation
 
-The extension is not listed on the Firebase Extensions Hub yet, so install it from this repository
-with the Firebase CLI.
+The Firebase Extensions Hub has this extension only at version 0.2.1
+(`firebase ext:install pushfire-subscribers-sync/pushfire-subscribers-sync`). Version 0.2.1 has no
+`getIdentityHash` callable. To get 0.3.0, install it from this repository with the Firebase CLI.
 
 1. Clone the repository and build the functions:
 

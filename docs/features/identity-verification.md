@@ -1,7 +1,8 @@
 # Identity verification
 
-Version 0.3.0, released 2026-12-06 as GitHub release `v0.3.0` (PRs #8 and #9). Not on the
-Firebase Extensions Hub (issue #10). Supports backend decision 047 (backend repo
+Version 0.3.0, released 2026-12-06 as GitHub release `v0.3.0` (PRs #8 and #9). The Firebase
+Extensions Hub has only 0.2.1 (publisher `pushfire-subscribers-sync`), which has no
+`getIdentityHash`. Install 0.3.0 from the repository; issue #10 tracks the Hub upload. Supports backend decision 047 (backend repo
 `docs/decisions/047-identity-verification.md`, live in production since backend v1.32.0 on
 2026-12-03, off for every project until the project turns it on). Existing projects keep
 unverified access until 2027-12-03.
