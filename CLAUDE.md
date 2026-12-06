@@ -25,6 +25,7 @@ Releases: `npm run release` at the repo root (release-it). release-it writes `CH
 - `functions/src/config/`: environment variable resolvers.
 - `functions/src/services/`: Firestore parser and mapper, Pushfire API client.
 - `functions/test/`: unit tests. `functions/integration-tests/`: emulator setup.
+- `docs/`: docs index, state and feature docs. Start at `docs/INDEX.md`.
 
 ## Environment variables
 
