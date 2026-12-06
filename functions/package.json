@@ -19,7 +19,7 @@
     "build": "tsc && tsc-alias",
     "build:watch": "tsc --watch && tsc-alias --watch",
     "mocha": "mocha '**/*.spec.ts'",
-    "test:unit": "mocha --no-config -r ts-node/register 'test/**/*.spec.ts'",
+    "test:unit": "mocha --no-config -r ts-node/register -r tsconfig-paths/register 'test/**/*.spec.ts'",
     "test": "(cd integration-tests && firebase emulators:exec 'npm run mocha' -P demo-test)"
   },
   "dependencies": {
@@ -32,7 +32,7 @@
   "devDependencies": {
     "@types/chai": "^4.3.4",
     "@types/mocha": "^10.0.1",
-    "@types/node": "^18.19.130",
+    "@types/node": "^22.20.7",
     "@typescript-eslint/eslint-plugin": "^5.12.0",
     "@typescript-eslint/parser": "^5.12.0",
     "axios": "^1.3.2",
@@ -40,10 +40,11 @@
     "eslint": "^8.15.1",
     "eslint-config-google": "^0.14.0",
     "eslint-plugin-import": "^2.26.0",
-    "mocha": "^10.2.0"
+    "mocha": "^10.2.0",
+    "tsconfig-paths": "^4.2.0"
   },
   "engines": {
-    "node": ">=18"
+    "node": "22"
   },
   "main": "lib/index.js"
 }
