@@ -1,7 +1,7 @@
 # PushFire Subscribers Sync - Firebase Extension
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Version](https://img.shields.io/badge/version-0.0.1-green.svg)](https://github.com/FlywheelStudio/pushfire-libs-firebase-extension)
+[![Version](https://img.shields.io/badge/version-0.3.0-green.svg)](https://github.com/FlywheelStudio/pushfire-libs-firebase-extension)
 
 Automatically synchronize your Firebase users with PushFire to enable powerful push notification workflows, audience segmentation, and personalized messaging.
 
@@ -26,17 +26,28 @@ The **PushFire Subscribers Sync** extension monitors your Firestore collection f
 
 ## Installation
 
-### Via Firebase Console
+The extension is not listed on the Firebase Extensions Hub yet, so install it from this repository
+with the Firebase CLI.
 
-1. Navigate to **Extensions** in your [Firebase Console](https://console.firebase.google.com/)
-2. Search for "PushFire Subscribers Sync"
-3. Click **Install** and follow the configuration prompts
+1. Clone the repository and build the functions:
 
-### Via Firebase CLI
+   ```bash
+   git clone https://github.com/FlywheelStudio/pushfire-libs-firebase-extension
+   cd pushfire-libs-firebase-extension/functions
+   npm install
+   npm run build
+   cd ../..
+   ```
 
-```bash
-firebase ext:install pushfire-subscribers-sync/pushfire-subscribers-sync --project=YOUR_PROJECT_ID
-```
+2. From your Firebase project directory (the one with `firebase.json`), add the extension and
+   deploy it. Adjust the path to where you cloned the repository.
+
+   ```bash
+   firebase ext:install ./pushfire-libs-firebase-extension --project=YOUR_FIREBASE_PROJECT_ID
+   firebase deploy --only extensions --project=YOUR_FIREBASE_PROJECT_ID
+   ```
+
+To install a specific release, run `git checkout v0.3.0` in the clone before you build.
 
 ## Configuration
 
