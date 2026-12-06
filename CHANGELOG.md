@@ -2,6 +2,18 @@
 
 
 
+## Version 0.3.0
+
+docs - first sync needs an update that changes a mapped field.
+
+docs - say in POSTINSTALL that the first sync needs a mapped-field change.
+
+feat - add getIdentityHash callable for identity verification.
+
+fix - log no subscriber field values and skip unchanged updates.
+
+fix - run the extension on nodejs22.
+
 ## Version 0.2.1
 
 fix - read PUSHFIRE_MATCHING_COLLECTION for the trigger collection.
