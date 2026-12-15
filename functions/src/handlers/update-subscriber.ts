@@ -186,6 +186,16 @@ export async function handleSubscriberUpdate(
     };
   } catch (error) {
     if (error instanceof PushfireError) {
+      if (error.statusCode === undefined) {
+        // No response from the API: a missing secret key or a network error.
+        // The message comes from this code or from fetch, not from field values.
+        logger.error("PushFire request failed before a response", {
+          documentId,
+          error: error.message,
+        });
+        return { success: false, error: error.message };
+      }
+
       logger.error("PushFire API error updating subscriber", {
         documentId,
         statusCode: error.statusCode,

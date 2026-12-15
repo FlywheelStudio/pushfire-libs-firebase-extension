@@ -26,7 +26,7 @@ The sync trigger (`updateSubscriber`) needs no hash: it calls PushFire with the 
 - `functions/src/handlers/get-identity-hash.ts` (`handleGetIdentityHash`):
   1. No `context.auth`: `unauthenticated`.
   2. No `PUSHFIRE_IDENTITY_SECRET`: `failed-precondition`.
-  3. No collection or field mapping configured: `failed-precondition`.
+  3. No collection or field mapping configured, or the mapping is not valid: `failed-precondition`.
   4. Reads `<PUSHFIRE_MATCHING_COLLECTION>/<auth uid>`. No document: `not-found`.
   5. Maps the external ID with the same field mapping as the sync trigger. Empty: `failed-precondition`.
   6. Returns `{ externalId, identityHash }`.
@@ -51,7 +51,9 @@ The sync trigger (`updateSubscriber`) needs no hash: it calls PushFire with the 
 - `test/get-identity-hash.spec.ts`: refuses a caller without auth; returns the mapped external ID
   and its hash; ignores an external ID from the client; numeric field; no secret
   (`failed-precondition`); no document (`not-found`); no fallback value when the external ID field
-  is missing; logs no PII, external ID or secret.
+  is missing; logs no PII, external ID or secret; missing or invalid mapping
+  (`failed-precondition`); the returned external ID equals the one the sync trigger sends.
+- `test/extension.spec.ts`: the exported `getIdentityHash` refuses unauthenticated callers.
 
 ## Gotchas
 

@@ -79,14 +79,10 @@ export class PushfireClient {
     payload: SubscriberUpdateRequest
   ): Promise<PushfireSuccessResponse> {
     const endpoint = `${this.config.baseUrl}/update-subscriber`;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), this.config.timeout);
 
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(
-        () => controller.abort(),
-        this.config.timeout
-      );
-
       const response = await fetch(endpoint, {
         method: "PATCH",
         headers: {
@@ -97,15 +93,17 @@ export class PushfireClient {
         signal: controller.signal,
       });
 
-      clearTimeout(timeoutId);
-
       if (!response.ok) {
         let errorData: PushfireErrorResponse;
         let rawResponse: string = "";
 
         try {
           rawResponse = await response.text();
-          errorData = JSON.parse(rawResponse) as PushfireErrorResponse;
+          // A JSON body that is not an object (null, a string) carries no fields.
+          const parsed: unknown = JSON.parse(rawResponse);
+          errorData = (
+            parsed && typeof parsed === "object" ? parsed : {}
+          ) as PushfireErrorResponse;
         } catch (parseError) {
           // If response is not valid JSON, use raw text as error message
           // The body may echo subscriber data, so log the status only.
@@ -142,8 +140,16 @@ export class PushfireClient {
         throw new PushfireError(errorMessage, response.status);
       }
 
-      const data = (await response.json()) as PushfireSuccessResponse;
-      return data;
+      try {
+        return (await response.json()) as PushfireSuccessResponse;
+      } catch (parseError) {
+        // Not a network error: the API answered. Leave the body out of the
+        // message, since the parse error quotes it.
+        throw new PushfireError(
+          `API returned ${response.status} with a body that is not JSON`,
+          response.status
+        );
+      }
     } catch (error) {
       if (error instanceof PushfireError) {
         throw error;
@@ -162,6 +168,8 @@ export class PushfireClient {
       throw new PushfireError(
         "Unknown error occurred during Pushfire API request"
       );
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
 }
