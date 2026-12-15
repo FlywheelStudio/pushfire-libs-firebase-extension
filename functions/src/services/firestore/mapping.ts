@@ -76,6 +76,10 @@ export class FirestoreMapper {
         if (typeof value === "number") {
           return value;
         }
+        // Number("") is 0: an empty field must not become a zero.
+        if (typeof value === "string" && value.trim() === "") {
+          return null;
+        }
         const numValue = Number(value);
         return isNaN(numValue) ? null : numValue;
       case "boolean":

@@ -1,7 +1,9 @@
 import { expect } from "chai";
 import { https } from "firebase-functions/v1";
 import { handleGetIdentityHash } from "../src/handlers/get-identity-hash";
+import { handleSubscriberUpdate } from "../src/handlers/update-subscriber";
 import { identityHash } from "../src/services/identity/hash";
+import { SubscriberUpdateRequest } from "../src/types/pushfire.types";
 import { captureConsole, MAPPING, PII, userDoc } from "./helpers";
 
 const SECRET = "pfid_test_secret_0123456789abcdef";
@@ -144,6 +146,167 @@ describe("getIdentityHash callable", () => {
       ),
       "failed-precondition"
     );
+  });
+
+  it("returns the mapped externalId, not the Firebase uid", async () => {
+    const deps = reader({ "users/firebase-uid-9": userDoc({ uid: "crm-777" }) });
+    const result = await handleGetIdentityHash(
+      {},
+      { auth: { uid: "firebase-uid-9" } },
+      { env: ENV, ...deps }
+    );
+    expect(result.externalId).to.equal("crm-777");
+    expect(result.identityHash).to.equal(identityHash(SECRET, "crm-777"));
+    expect(result.identityHash).to.not.equal(identityHash(SECRET, "firebase-uid-9"));
+  });
+
+  it("returns the same externalId that the sync trigger sends to PushFire", async () => {
+    const mapping = JSON.parse(MAPPING);
+    mapping.externalId.sourceName = "account.id";
+    const env = {
+      ...ENV,
+      PUSHFIRE_MATCHING_TOKEN_JSON_SCHEMA_CONFIGURATION: JSON.stringify(mapping),
+    };
+    for (const id of ["acc_1", 9001]) {
+      const doc = userDoc({ account: { id } });
+      const result = await handleGetIdentityHash(
+        {},
+        { auth: { uid: "u" } },
+        { env, ...reader({ "users/u": doc }) }
+      );
+      const calls: SubscriberUpdateRequest[] = [];
+      await handleSubscriberUpdate(
+        {
+          params: { documentId: "u" },
+          data: {
+            before: { exists: false, data: () => undefined },
+            after: { exists: true, data: () => doc },
+          },
+        },
+        {
+          env,
+          createClient: () => ({
+            updateSubscriber: async (payload: SubscriberUpdateRequest) => {
+              calls.push(payload);
+              return { message: "ok" };
+            },
+          }),
+        }
+      );
+      expect(result.externalId).to.equal(calls[0].data.externalId);
+    }
+  });
+
+  it("reads the collection from the legacy env name too", async () => {
+    const deps = reader({ "legacy/u": userDoc() });
+    const result = await handleGetIdentityHash(
+      {},
+      { auth: { uid: "u" } },
+      {
+        env: {
+          PUSHFIRE_IDENTITY_SECRET: SECRET,
+          MATCHING_COLLECTION_FOR_SUBSCRIBER: "legacy",
+          PUSHFIRE_MATCHING_TOKEN_JSON_SCHEMA_CONFIGURATION: MAPPING,
+        },
+        ...deps,
+      }
+    );
+    expect(result.externalId).to.equal("user_42");
+    expect(deps.reads).to.deep.equal(["legacy/u"]);
+  });
+
+  it("fails with failed-precondition when the collection or mapping is not set", async () => {
+    for (const missing of [
+      "PUSHFIRE_MATCHING_COLLECTION",
+      "PUSHFIRE_MATCHING_TOKEN_JSON_SCHEMA_CONFIGURATION",
+    ]) {
+      const deps = reader({ "users/u": userDoc() });
+      await expectHttpsError(
+        handleGetIdentityHash(
+          {},
+          { auth: { uid: "u" } },
+          { env: { ...ENV, [missing]: "" }, ...deps }
+        ),
+        "failed-precondition"
+      );
+      expect(deps.reads, missing).to.deep.equal([]);
+    }
+  });
+
+  it("fails with failed-precondition when the mapping is invalid", async () => {
+    for (const bad of ["{not json", JSON.stringify({ externalId: {} })]) {
+      const deps = reader({ "users/u": userDoc() });
+      await expectHttpsError(
+        handleGetIdentityHash(
+          {},
+          { auth: { uid: "u" } },
+          {
+            env: { ...ENV, PUSHFIRE_MATCHING_TOKEN_JSON_SCHEMA_CONFIGURATION: bad },
+            ...deps,
+          }
+        ),
+        "failed-precondition"
+      );
+      expect(deps.reads).to.deep.equal([]);
+    }
+  });
+
+  it("fails with failed-precondition when the external ID is empty or not a scalar", async () => {
+    for (const uid of ["", null, { nested: true }]) {
+      await expectHttpsError(
+        handleGetIdentityHash(
+          {},
+          { auth: { uid: "u" } },
+          { env: ENV, ...reader({ "users/u": userDoc({ uid }) }) }
+        ),
+        "failed-precondition"
+      );
+    }
+  });
+
+  it("checks auth before the secret, so a signed-out caller learns nothing about the config", async () => {
+    await expectHttpsError(
+      handleGetIdentityHash({}, {}, { env: {}, ...reader({}) }),
+      "unauthenticated"
+    );
+  });
+
+  it("does not read the document when the secret is missing", async () => {
+    const deps = reader({ "users/u": userDoc() });
+    await expectHttpsError(
+      handleGetIdentityHash(
+        {},
+        { auth: { uid: "u" } },
+        { env: { ...ENV, PUSHFIRE_IDENTITY_SECRET: undefined }, ...deps }
+      ),
+      "failed-precondition"
+    );
+    expect(deps.reads).to.deep.equal([]);
+  });
+
+  it("puts no secret, PII or external ID in error messages or logs on failure paths", async () => {
+    const errors: string[] = [];
+    const cases: Array<{
+      env: Record<string, string>;
+      docs: Record<string, Record<string, unknown>>;
+    }> = [
+      { env: { ...ENV, PUSHFIRE_IDENTITY_SECRET: "" }, docs: {} },
+      { env: ENV, docs: {} },
+      { env: ENV, docs: { "users/u": userDoc({ uid: "" }) } },
+    ];
+    for (const { env, docs } of cases) {
+      try {
+        await handleGetIdentityHash({}, { auth: { uid: "u" } }, { env, ...reader(docs) });
+      } catch (error) {
+        errors.push((error as Error).message);
+      }
+    }
+    expect(errors).to.have.length(3);
+    const text = `${logs.text()}\n${errors.join("\n")}`;
+    expect(text).to.not.contain(SECRET);
+    for (const value of Object.values(PII)) {
+      expect(text).to.not.contain(value);
+    }
   });
 
   it("logs no PII, no external ID and no secret", async () => {

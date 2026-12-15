@@ -14,7 +14,7 @@
   ],
   "license": "Apache-2.0",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "npm --prefix functions run test:unit",
     "commitlint": "commitlint --edit ${1} --config ./commitlint.config.json",
     "release": "release-it --ci",
     "prepare": "husky"

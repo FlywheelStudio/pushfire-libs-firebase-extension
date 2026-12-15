@@ -34,6 +34,34 @@ export function userDoc(overrides: Record<string, unknown> = {}) {
   };
 }
 
+/** One request seen by `stubFetch`. */
+export interface FetchCall {
+  url: string;
+  init: RequestInit;
+}
+
+/**
+ * Replaces `globalThis.fetch` with `respond` and records every call.
+ * Call `restore()` in `afterEach`.
+ */
+export function stubFetch(
+  respond: (url: string, init: RequestInit) => Promise<Response> | Response
+) {
+  const calls: FetchCall[] = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: unknown, init?: RequestInit) => {
+    const url = String(input);
+    calls.push({ url, init: init ?? {} });
+    return respond(url, init ?? {});
+  }) as typeof fetch;
+  return {
+    calls,
+    restore: () => {
+      globalThis.fetch = realFetch;
+    },
+  };
+}
+
 /** Captures everything written through console.log / warn / error. */
 export function captureConsole() {
   const lines: string[] = [];

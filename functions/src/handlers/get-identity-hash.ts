@@ -13,7 +13,10 @@ import {
   IDENTITY_VERIFICATION_DOCS_URL,
   identityHash,
 } from "@/services/identity/hash";
-import { FirestoreDocumentData } from "@/types/firestore.types";
+import {
+  FirestoreDocumentData,
+  SubscriberMappingConfiguration,
+} from "@/types/firestore.types";
 import { logger } from "@/utils/log/logger";
 import { https } from "firebase-functions/v1";
 
@@ -88,7 +91,18 @@ export async function handleGetIdentityHash(
   }
 
   const mapper = new FirestoreMapper();
-  const configuration = mapper.parseConfiguration(mappingJson);
+  let configuration: SubscriberMappingConfiguration;
+  try {
+    configuration = mapper.parseConfiguration(mappingJson);
+  } catch (error) {
+    logger.error("getIdentityHash: field mapping is invalid", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    throw new https.HttpsError(
+      "failed-precondition",
+      "The extension's field mapping is not valid."
+    );
+  }
 
   const documentData = await deps.readDocument(collection, uid);
   if (!documentData) {
