@@ -2,6 +2,18 @@
 
 
 
+## Version 0.3.1
+
+ci - run typecheck and unit tests on pull requests and main.
+
+fix - report a timeout while reading a 2xx body as 408.
+
+fix - report sync failures and invalid mappings correctly.
+
+PR - Fix README install steps and add docs for 0.3.0 (#11) (issue #11).
+
+test - cover config, mapping, API client, triggers and extension.yaml contract.
+
 ## Version 0.3.0
 
 docs - first sync needs an update that changes a mapped field.
