@@ -221,6 +221,31 @@ describe("PushfireClient", () => {
       expect(error.message).to.equal("Request timeout after 20ms");
     });
 
+    it("reports 408 when the timeout fires while a 2xx body is read", async () => {
+      fetchStub = stubFetch((_url, init) => {
+        const body = new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode('{"message":'));
+            init.signal?.addEventListener("abort", () => {
+              const abort = new Error("aborted");
+              abort.name = "AbortError";
+              controller.error(abort);
+            });
+          },
+        });
+        return new Response(body, { status: 200 });
+      });
+      const error = await expectPushfireError(
+        new PushfireClient({
+          baseUrl: "https://x.test",
+          apiKey: "k",
+          timeout: 20,
+        }).updateSubscriber(PAYLOAD)
+      );
+      expect(error.statusCode).to.equal(408);
+      expect(error.message).to.equal("Request timeout after 20ms");
+    });
+
     it("defaults the timeout to 10 seconds", async () => {
       const realSetTimeout = globalThis.setTimeout;
       const delays: number[] = [];

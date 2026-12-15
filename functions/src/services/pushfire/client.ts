@@ -143,6 +143,10 @@ export class PushfireClient {
       try {
         return (await response.json()) as PushfireSuccessResponse;
       } catch (parseError) {
+        // The timeout fired while the body was read: report the timeout.
+        if (parseError instanceof Error && parseError.name === "AbortError") {
+          throw parseError;
+        }
         // Not a network error: the API answered. Leave the body out of the
         // message, since the parse error quotes it.
         throw new PushfireError(
