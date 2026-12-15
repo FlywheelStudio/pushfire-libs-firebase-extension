@@ -11,7 +11,7 @@ Run these in `functions/` (npm, `package-lock.json`).
 | Install | `npm ci` |
 | Build | `npm run build` |
 | Typecheck | `npx tsc --noEmit -p .` |
-| Unit tests (Mocha) | `npm run test:unit` |
+| Unit tests (Mocha) | `npm run test:unit` (or `npm test` at the repo root) |
 | Integration tests (emulator, needs Java) | `npm test` |
 | Lint | `npm run lint` (the repo has no ESLint config yet) |
 
@@ -24,7 +24,7 @@ Releases: `npm run release` at the repo root (release-it). release-it writes `CH
 - `functions/src/handlers/`: the testable bodies of both functions.
 - `functions/src/config/`: environment variable resolvers.
 - `functions/src/services/`: Firestore parser and mapper, Pushfire API client.
-- `functions/test/`: unit tests. `functions/integration-tests/`: emulator setup.
+- `functions/test/`: unit tests. CI (`.github/workflows/ci.yml`) runs `npm ci`, the typecheck and the unit tests on every PR and push to `main`. `functions/integration-tests/`: emulator setup.
 - `docs/`: docs index, state and feature docs. Start at `docs/INDEX.md`.
 
 ## Environment variables
