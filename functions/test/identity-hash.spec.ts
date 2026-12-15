@@ -23,6 +23,34 @@ describe("identityHash", () => {
     expect(identityHash(SECRET, 123)).to.equal(VECTORS[1][2]);
   });
 
+  it("is standard HMAC-SHA256 (RFC 4231 test case 2)", () => {
+    expect(identityHash("Jefe", "what do ya want for nothing?")).to.equal(
+      "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"
+    );
+  });
+
+  it("returns 64 lowercase hex characters", () => {
+    for (const [secret, externalId] of VECTORS) {
+      expect(identityHash(secret, externalId)).to.match(/^[0-9a-f]{64}$/);
+    }
+  });
+
+  it("uses the whole secret, including the pfid_ prefix, as the key", () => {
+    expect(identityHash(SECRET, "user_42")).to.not.equal(
+      identityHash(SECRET.slice("pfid_".length), "user_42")
+    );
+  });
+
+  it("does not trim the external ID", () => {
+    expect(identityHash(SECRET, " user_42")).to.not.equal(VECTORS[0][2]);
+  });
+
+  it("does not put the secret in its error messages", () => {
+    expect(() => identityHash(SECRET, "")).to.throw().that.satisfies(
+      (error: Error) => !error.message.includes(SECRET)
+    );
+  });
+
   it("throws on an empty secret", () => {
     expect(() => identityHash("", "user_42")).to.throw(/identitySecret is empty/);
   });

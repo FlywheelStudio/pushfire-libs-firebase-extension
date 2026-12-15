@@ -40,6 +40,7 @@
     "eslint": "^8.15.1",
     "eslint-config-google": "^0.14.0",
     "eslint-plugin-import": "^2.26.0",
+    "js-yaml": "^4.3.3",
     "mocha": "^10.2.0",
     "tsconfig-paths": "^4.2.0"
   },
